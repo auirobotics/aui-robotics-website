@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { loadContent } from './content-loader.mjs';
+import { prerender } from './prerender.mjs';
 
 export default function contentPlugin() {
   const id = 'virtual:club-content';
@@ -11,6 +12,7 @@ export default function contentPlugin() {
     buildStart() { loadContent(root); },
     resolveId(source) { if (source === id) return resolved; },
     load(source) { if (source === resolved) return `export default ${JSON.stringify(loadContent(root))};`; },
+    transformIndexHtml(html) { return html.replace('<!--prerender-->', prerender(loadContent(root))); },
     configureServer(server) {
       const contentDir = path.join(root, 'content') + path.sep;
       const uploadsDir = path.join(root, 'public/uploads') + path.sep;

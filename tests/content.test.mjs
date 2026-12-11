@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { loadContent, validateMarkdown } from '../scripts/content-loader.mjs';
 import { resolveVideo } from '../src/lib/media.js';
+import { prerender } from '../scripts/prerender.mjs';
 import matter from 'gray-matter';
 import { parse, stringify } from 'yaml';
 
@@ -157,4 +158,14 @@ test('sponsor optical bounds and gallery/background assets are validated', t => 
   fs.writeFileSync(siteFile, `---\n${stringify(doc.data)}---\n${doc.content}`);
   fs.unlinkSync(path.join(dir, 'public/uploads/test-pixel.png'));
   assert.throws(() => loadContent(dir), /Missing media file/);
+});
+
+test('prerendered HTML carries the real content and escapes markup', () => {
+  const content = loadContent(root);
+  const html = prerender(content);
+  assert.ok(html.includes(`<h1>${content.site.name}</h1>`));
+  for (const project of content.projects) assert.ok(html.includes(project.title.replace(/&/g, '&amp;')), project.slug);
+  const hostile = structuredClone(content);
+  hostile.projects[0].title = '<script>alert(1)</script>';
+  assert.ok(!prerender(hostile).includes('<script>'));
 });

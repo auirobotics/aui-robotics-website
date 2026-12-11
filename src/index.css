@@ -416,3 +416,7 @@ svg.sponsor-logo { max-height: none; }
   .video-load { padding: 16px; }
   .video-load strong { font-size: 15px; }
 }
+
+/* Build-time crawlable content; React replaces it once the app mounts. */
+.prerender { max-width: 760px; margin: 0 auto; padding: 48px 24px; line-height: 1.6; }
+.prerender h1, .prerender h2 { margin-top: 1.2em; }

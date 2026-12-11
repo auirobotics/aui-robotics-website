@@ -3,6 +3,9 @@ import { Navbar, Hero, About, Projects, Team, Sponsors, Contact, Footer, Blog, P
 import { posts, site } from './content';
 import useMotionSystem from './hooks/useMotionSystem';
 
+// The SEO title lives in index.html; keep it when returning from a post.
+const homeTitle = document.title;
+
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const postSlug = hash.startsWith('#blog/') ? hash.slice(6) : null;
@@ -15,7 +18,7 @@ export default function App() {
     return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync); };
   }, []);
   useEffect(() => {
-    document.title = postSlug === null ? `${site.name} | ${site.tagline}` : `${posts.find(post => post.slug === postSlug)?.title || 'Entry not found'} | ${site.name}`;
+    document.title = postSlug === null ? homeTitle :`${posts.find(post => post.slug === postSlug)?.title || 'Entry not found'} | ${site.name}`;
     const frame = requestAnimationFrame(() => {
       if (postSlug !== null) { window.scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true }); }
       else if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
