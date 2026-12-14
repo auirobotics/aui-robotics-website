@@ -13,8 +13,7 @@ items:
     body: Take a prototype beyond the workbench through demos, challenges, and
       competition.
 galleryLabel: On the competition floor
-galleryBody: From national VEX U titles to the ARAB ROV finals, our teams have
-  carried AUI and Morocco onto the competition floor.
+galleryBody: From national VEX U titles to the ARAB ROV finals.
 gallery:
   - width: 547
     height: 306
@@ -59,4 +58,4 @@ gallery:
     imageAlt: The AUI Mechatronics team in green hoodies posing with their robots,
       certificates, the AUI banner, and the Moroccan flag
 ---
-We are AUI Robotics Club, a student-led team at Al Akhawayn University. We design, build, and program robots, learning together through the work between an idea and a working system.
+A student-led team at Al Akhawayn University. We design, build, and program robots.

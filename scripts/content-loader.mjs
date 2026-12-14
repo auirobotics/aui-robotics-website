@@ -17,15 +17,15 @@ const common = { order: z.number().int().nonnegative().default(100), draft: z.bo
 const item = z.object({ title: text, body: text }).strict();
 const backdrop = z.object({ file: image, position: text.regex(/^(100|[1-9]?\d)% (100|[1-9]?\d)%$/).default('50% 50%') }).strict();
 const galleryItem = z.object({ image, imageAlt: text, caption: text, width: z.number().int().positive(), height: z.number().int().positive() }).strict();
-const section = z.object({ title: text, eyebrow: text, ctaLabel: text.optional(), items: z.array(item).optional(), backdrops: z.array(backdrop).default([]), galleryLabel: text.optional(), galleryBody: text.optional(), gallery: z.array(galleryItem).optional() }).strict();
+const section = z.object({ title: text, eyebrow: text, ctaLabel: text.optional(), items: z.array(item).optional(), backdrops: z.array(backdrop).default([]), galleryLabel: text.optional(), galleryBody: text.optional(), gallery: z.array(galleryItem).optional(), proposal: media.refine(value => value.endsWith('.pdf'), 'Use a PDF file').optional(), proposalImage: image.optional(), tiers: z.array(z.object({ name: text, amount: text, perks: z.array(text).min(1) }).strict()).optional() }).strict();
 const bounds = z.tuple([z.number().nonnegative(), z.number().nonnegative(), z.number().positive(), z.number().positive(), z.number().positive(), z.number().positive()]).refine(([x,y,w,h,iw,ih]) => x+w <= iw && y+h <= ih, 'Artwork bounds must fit the original image');
 const schemas = {
-  projects: z.object({ ...common, title: text, category: text, status: z.enum(['Active', 'Completed', 'Upcoming', 'Paused']), summary: text.max(320), tags: z.array(text).default([]), updated: date, year: z.number().int().min(1900).max(2200).optional(), result: text.optional(), location: text.optional(), image: image.optional(), imageAlt: text.optional(), imageWidth: z.number().int().positive().optional(), imageHeight: z.number().int().positive().optional(), repository: external.optional() }).strict(),
+  projects: z.object({ ...common, title: text, category: text, status: z.enum(['Active', 'Completed', 'Upcoming', 'Paused']), summary: text.max(320), tags: z.array(text).default([]), updated: date, featured: z.boolean().default(false), stage: text.optional(), facts: z.array(z.object({ label: text, value: text }).strict()).default([]), imageCaption: text.optional(), year: z.number().int().min(1900).max(2200).optional(), result: text.optional(), location: text.optional(), image: image.optional(), imageAlt: text.optional(), imageWidth: z.number().int().positive().optional(), imageHeight: z.number().int().positive().optional(), repository: external.optional() }).strict(),
   members: z.object({ ...common, name: text, role: text, group: z.enum(['leadership', 'advisor', 'member']), placeholder: z.boolean().default(false), image: image.optional(), imageAlt: text.optional(), linkedin: external.optional() }).strict(),
   sponsors: z.object({ ...common, name: text, logo: image.optional(), href: external.optional(), descriptor: text.optional(), monochrome: z.boolean().default(false), optical: z.number().positive().max(3).default(1), bounds: bounds.optional() }).strict(),
-  posts: z.object({ ...common, title: text, date, updated: date.optional(), author: text, summary: text.max(320), tags: z.array(text).default([]), image: image.optional(), imageAlt: text.optional() }).strict(),
+  posts: z.object({ ...common, title: text, date, updated: date.optional(), author: text, summary: text.max(320), tags: z.array(text).default([]), project: text.optional(), image: image.optional(), imageAlt: text.optional() }).strict(),
 };
-const siteSchema = z.object({ name: text, email: z.string().email(), location: text, tagline: text, heroEyebrow: text, heroFooter: text, heroSignature: text, heroPrimary: text, heroSecondary: text, heroImages: z.array(backdrop).default([]), footerImages: z.array(backdrop).default([]), contactLabel: text, navigation: z.array(z.object({ id: z.enum(['about', 'projects', 'team', 'sponsors', 'contact', 'blog']), label: text }).strict()).min(1) }).strict();
+const siteSchema = z.object({ name: text, email: z.string().email(), location: text, tagline: text, heroEyebrow: text, heroFooter: text, heroSignature: text, heroPrimary: text, heroSecondary: text, heroImages: z.array(backdrop).default([]), footerImages: z.array(backdrop).default([]), contactLabel: text, social: z.array(z.object({ label: text, href: external }).strict()).default([]), navigation: z.array(z.object({ id: z.enum(['about', 'projects', 'team', 'sponsors', 'contact', 'blog']), label: text }).strict()).min(1) }).strict();
 
 function fail(file, message) { throw new Error(`${file}: ${message}`); }
 function validateAsset(value, root, file) {
@@ -86,7 +86,7 @@ export function loadContent(root = process.cwd()) {
   const folder = path.join(root, 'content');
   const site = read(path.join(folder, 'site.md'), siteSchema, root);
   if (new Set(site.navigation.map(item => item.id)).size !== site.navigation.length) fail('content/site.md', 'Navigation IDs must be unique.');
-  const sections = Object.fromEntries(['about', 'projects', 'team', 'sponsors', 'contact', 'blog'].map(slug => [slug, read(path.join(folder, 'sections', `${slug}.md`), section, root)]));
+  const sections = Object.fromEntries(['about', 'featured', 'projects', 'team', 'sponsors', 'contact', 'blog'].map(slug => [slug, read(path.join(folder, 'sections', `${slug}.md`), section, root)]));
   for (const key of ['about', 'sponsors']) if (!sections[key].items?.length) fail(`content/sections/${key}.md`, 'At least one item is required.');
   const result = { site, sections };
   for (const [collection, schema] of Object.entries(schemas)) {
@@ -97,5 +97,7 @@ export function loadContent(root = process.cwd()) {
     });
     result[collection] = entries.filter(entry => !entry.draft).sort((a, b) => collection === 'posts' ? b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug) : a.order - b.order || a.slug.localeCompare(b.slug));
   }
+  const projectSlugs = new Set(result.projects.map(project => project.slug));
+  for (const post of result.posts) if (post.project && !projectSlugs.has(post.project)) fail(`posts/${post.slug}.md`, `Unknown project "${post.project}". Use the filename of a published project, such as atlas-pulse.`);
   return result;
 }

@@ -6,15 +6,15 @@ The website is a static React/Vite build. GitHub stores the content; it is not a
 
 | Change | File |
 | --- | --- |
-| Email, tagline, location, navigation, hero copy | `content/site.md` |
+| Email, tagline, location, social links, navigation, hero copy | `content/site.md` |
 | A section heading, introduction, principles or competition gallery | `content/sections/<section>.md` |
 | Project status, stack, progress, photos or videos | `content/projects/<project-slug>.md` |
 | Member name, role, biography, portrait, LinkedIn | `content/members/<member-slug>.md` |
 | Sponsor name, logo or website | `content/sponsors/<partner-slug>.md` |
-| Journal article | `content/posts/<post-slug>.md` |
+| Journal entry | `content/posts/<post-slug>.md` |
 | Uploaded images and downloadable resources | `public/uploads/` |
 
-The body of each section, project, member and post is rendered as Markdown. The body of a sponsor record is an editorial maintenance note, not visible under its logo. Section layouts and UI labels (form labels, filters, accessibility text) remain in React. The six section filenames (`about`, `projects`, `team`, `sponsors`, `blog`, `contact`) and their order are fixed; adding an entirely new section type is a development task. The former curious/join section was intentionally removed; Join us links to Contact.
+The body of each section, project, member and post is rendered as Markdown. The body of a sponsor record is an editorial maintenance note, not visible under its logo. Section layouts and UI labels (form labels, filters, accessibility text) remain in React. The seven section filenames (`about`, `featured`, `projects`, `team`, `sponsors`, `blog`, `contact`) and their order are fixed; adding an entirely new section type is a development task. The former curious/join section was intentionally removed; Join us links to Contact.
 
 Hero and footer backdrop pools live in `site.md` under `heroImages` and `footerImages`. Project backdrops live in `sections/projects.md` under `backdrops`. Each entry has `file: /uploads/photos/filename.webp` and `position: 50% 50%` (percentages from 0 to 100). An empty list removes the backdrop. The About competition strip uses `galleryLabel`, `galleryBody`, and `gallery` entries containing `image`, `imageAlt`, `caption`, `width`, `height`. Keep actual dimensions so foreground event photos remain uncropped. Gallery and background paths are validated too.
 
@@ -62,9 +62,13 @@ Member fields: `name`, `role`, `group` (`leadership`, `advisor`, `member`), opti
 
 Sponsor fields: `name`, optional `order`, `draft`, `logo`, `href` (HTTPS), `descriptor`, `monochrome` (boolean), `optical` (positive number up to 3), and `bounds` (`[left, top, artworkWidth, artworkHeight, originalWidth, originalHeight]`). Existing bounds and optical adjustments preserve the approved equal-visual-area layout without modifying the source marks. Keep them when changing prose. HPS remains full-colour; ActiveLabs and the corrected Menasteel logo are retained. Use only confirmed relationships and approved marks. Club brand assets in `public/brand/` must not be changed for a routine content edit.
 
+**Sponsorship packages and proposal** live in `content/sections/sponsors.md`: `tiers` (each with `name`, `amount`, `perks`), `proposal` (the PDF in `public/uploads/sponsorship/`) and `proposalImage` (its cover). To publish a new proposal version, replace the PDF under the same filename so existing links keep working, and keep the tier amounts identical to the PDF.
+
 ## Publish a Journal Entry
 
-Copy `content/_templates/post.md` into `content/posts/your-slug.md`. Required fields: `title`, `date`, `author`, `summary`. Optional fields: `updated`, `tags`, `image`, `imageAlt`, `order`, `draft`. Posts are sorted by `date` newest first, then filename. Dates must be real `YYYY-MM-DD` values. Future dates are not an automatic scheduling system: use `draft: true` until ready, then publish in a new commit.
+Copy `content/_templates/post.md` into `content/posts/your-slug.md`. Required fields: `title`, `date`, `author`, `summary`. Optional fields: `updated`, `tags`, `project`, `image`, `imageAlt`, `order`, `draft`.
+
+**Journal as a build log.** Posts are the club's dated proof of work. Set `project: <project-filename>` (for example `project: atlas-pulse`) to file an entry under a project: it then gets a project label and filter in the Journal section and is listed in that project's details. An unknown project name fails the build. Put photos in `public/uploads/` (for example `public/uploads/logs/atlas-pulse/2026-12-20-harness.webp`), set the best one as `image` with `imageAlt`, and add more inside the body with `![What the photo shows](/uploads/logs/...)`. Log what was actually done, measured or learned; label estimates as estimates. Posts are sorted by `date` newest first, then filename. Dates must be real `YYYY-MM-DD` values. Future dates are not an automatic scheduling system: use `draft: true` until ready, then publish in a new commit.
 
 A published entry is available at `/#blog/your-slug` (or `<your-base-path>/#blog/your-slug`). Change `draft: true` to `draft: false` to include it. Empty collections show an appropriate empty state. Drafts are validated but excluded from the JavaScript bundle; there is no public draft-preview route. You can preview a draft locally by temporarily setting it to false and reverting that field before committing.
 

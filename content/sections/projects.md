@@ -9,4 +9,4 @@ backdrops:
   - file: /uploads/photos/arab-rov-2018-booth.webp
     position: 50% 35%
 ---
-Underwater vehicles. Planetary rovers. Competition robots. Explore the work that has taken us from campus to national titles and international stages.
+Underwater vehicles. Planetary rovers. Competition robots.

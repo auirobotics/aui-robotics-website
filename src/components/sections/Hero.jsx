@@ -3,7 +3,6 @@ import Logo from '../ui/Logo';
 import Button from '../ui/Button';
 import FadeContent from '../ui/FadeContent';
 import ShadedBackdrop from '../ui/ShadedBackdrop';
-import MarkdownContent from '../ui/MarkdownContent';
 import { site } from '../../content';
 
 export default function Hero() {
@@ -14,13 +13,12 @@ export default function Hero() {
       <h1 className="hero-identity"><Logo inverse className="brand-lockup--hero" /></h1>
       <FadeContent delay={0.12} className="hero-intro">
         <p className="hero-tagline">{site.tagline}</p>
-        <MarkdownContent>{site.body}</MarkdownContent>
       </FadeContent>
       <FadeContent delay={0.2} className="hero-actions">
         <Button href="#projects">{site.heroPrimary} <ArrowUpRight size={18} /></Button>
         <a className="text-link" href="#contact">{site.heroSecondary} <ArrowUpRight size={18} /></a>
       </FadeContent>
     </div>
-    <div className="hero-footer"><span>{site.heroFooter}</span><a href="#about" aria-label="Explore the club"><ArrowDown size={20} /></a><span>{site.heroSignature}</span></div>
+    <div className="hero-footer"><a href="#about" aria-label="Explore the club"><ArrowDown size={20} /></a></div>
   </section>;
 }

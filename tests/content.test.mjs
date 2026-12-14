@@ -169,3 +169,11 @@ test('prerendered HTML carries the real content and escapes markup', () => {
   hostile.projects[0].title = '<script>alert(1)</script>';
   assert.ok(!prerender(hostile).includes('<script>'));
 });
+
+test('build-log posts may link only to a published project', t => {
+  const dir = fixture(t);
+  edit(dir, 'posts/keeping-the-build-log.md', '# project: atlas-pulse', 'project: autonomous-rover');
+  assert.equal(loadContent(dir).posts[0].project, 'autonomous-rover');
+  edit(dir, 'posts/keeping-the-build-log.md', 'project: autonomous-rover', 'project: no-such-robot');
+  assert.throws(() => loadContent(dir), /Unknown project "no-such-robot"/);
+});

@@ -9,6 +9,11 @@ heroSignature: Student-led. AUI-built.
 heroPrimary: Explore our work
 heroSecondary: Find your place
 contactLabel: Let's talk
+social:
+  - label: LinkedIn
+    href: https://www.linkedin.com/company/130144058/
+  - label: Instagram
+    href: https://www.instagram.com/auirobotics/
 navigation:
   - id: about
     label: The club
@@ -17,7 +22,7 @@ navigation:
   - id: team
     label: The team
   - id: sponsors
-    label: Partners
+    label: Sponsoring
   - id: blog
     label: Journal
   - id: contact

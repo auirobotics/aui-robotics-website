@@ -13,7 +13,7 @@ const builders = members.filter(member => member.group === 'member');
 function Profile({ member, index }) {
   return <article>
     {member.image ? <img className="member-photo" src={assetUrl(member.image.slice(1))} alt={member.imageAlt} loading="lazy" /> : <span className="ordinal">{String(index + 1).padStart(2, '0')}</span>}
-    <div>{!member.placeholder && <p className="small-label team-role">{member.role}</p>}<h3>{member.placeholder ? member.role : member.name}</h3><MarkdownContent>{member.body}</MarkdownContent>{member.linkedin && <a className="member-social" href={member.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn`}><Linkedin size={18} /></a>}</div>
+    <div>{!member.placeholder && <p className="small-label team-role">{member.role}</p>}<h3>{member.placeholder ? member.role : member.name}</h3>{member.linkedin && <a className="member-social" href={member.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} on LinkedIn`}><Linkedin size={18} /></a>}</div>
   </article>;
 }
 

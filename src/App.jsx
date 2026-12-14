@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navbar, Hero, About, Projects, Team, Sponsors, Contact, Footer, Blog, PostPage } from './components/sections';
+import { Navbar, Hero, Featured, About, Projects, Team, Sponsors, Contact, Footer, Blog, PostPage } from './components/sections';
 import { posts, site } from './content';
 import useMotionSystem from './hooks/useMotionSystem';
 
@@ -30,6 +30,7 @@ export default function App() {
     <Navbar key={route} />
     <main id="main" tabIndex={-1}>
       {postSlug !== null ? <PostPage key={postSlug} slug={postSlug} /> : <><Hero />
+      <Featured />
       <About />
       <Projects />
       <Team />

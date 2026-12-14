@@ -3,6 +3,9 @@ title: Your post title
 date: '2026-11-13'
 author: Confirmed author
 summary: A short description for the journal index.
+# Optional: link this entry to a project by its filename, so it also appears
+# under that project. Remove the # to use it, e.g. project: atlas-pulse
+# project: atlas-pulse
 tags:
   - Build log
 draft: true
