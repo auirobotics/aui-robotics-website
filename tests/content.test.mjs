@@ -6,6 +6,7 @@ import path from 'node:path';
 import { loadContent, validateMarkdown } from '../scripts/content-loader.mjs';
 import { resolveVideo } from '../src/lib/media.js';
 import { prerender } from '../scripts/prerender.mjs';
+import contentPlugin from '../scripts/content-plugin.mjs';
 import matter from 'gray-matter';
 import { parse, stringify } from 'yaml';
 
@@ -34,6 +35,13 @@ function edit(dir, file, from, to) {
   const original = fs.readFileSync(target, 'utf8');
   assert.ok(original.includes(from), `Fixture includes ${from}`);
   fs.writeFileSync(target, original.replace(from, to));
+}
+// Changes frontmatter fields without depending on the current wording of the real content.
+function rewrite(dir, file, change) {
+  const target = path.join(dir, 'content', file);
+  const doc = matter(fs.readFileSync(target, 'utf8'), { engines: { yaml: source => parse(source) } });
+  change(doc.data);
+  fs.writeFileSync(target, `---\n${stringify(doc.data)}---\n${doc.content}`);
 }
 
 test('repository content loads with valid identities and deterministic ordering', () => {
@@ -176,4 +184,65 @@ test('build-log posts may link only to a published project', t => {
   assert.equal(loadContent(dir).posts[0].project, 'autonomous-rover');
   edit(dir, 'posts/keeping-the-build-log.md', 'project: autonomous-rover', 'project: no-such-robot');
   assert.throws(() => loadContent(dir), /Unknown project "no-such-robot"/);
+});
+
+test('a collection whose folder is gone is an empty collection', t => {
+  const dir = fixture(t);
+  // Git drops a folder once its last file is deleted.
+  fs.rmSync(path.join(dir, 'content/posts'), { recursive: true });
+  const content = loadContent(dir);
+  assert.deepEqual(content.posts, []);
+  assert.equal(content.projects.length, 1);
+});
+
+test('a missing section file is reported by name', t => {
+  const dir = fixture(t);
+  fs.unlinkSync(path.join(dir, 'content/sections/featured.md'));
+  assert.throws(() => loadContent(dir), /featured\.md: This required content file is missing/);
+});
+
+test('sponsorship proposal files are validated', t => {
+  const dir = fixture(t);
+  rewrite(dir, 'sections/sponsors.md', data => { data.proposal = '/uploads/missing-proposal.pdf'; });
+  assert.throws(() => loadContent(dir), /Missing media file: \/uploads\/missing-proposal\.pdf/);
+  rewrite(dir, 'sections/sponsors.md', data => { delete data.proposal; data.proposalImage = '/uploads/missing-cover.webp'; });
+  assert.throws(() => loadContent(dir), /Missing media file: \/uploads\/missing-cover\.webp/);
+  rewrite(dir, 'sections/sponsors.md', data => { data.proposalImage = '/uploads/test-pixel.png'; });
+  assert.doesNotThrow(() => loadContent(dir));
+});
+
+test('links and images need a destination', () => {
+  assert.throws(() => validateMarkdown('[Read more]()', root), /Links need a destination/);
+  assert.throws(() => validateMarkdown('![A robot]()', root), /Images must use \/uploads/);
+});
+
+test('media checks accept a symlinked project folder and still reject files outside uploads', { skip: process.platform === 'win32' }, t => {
+  const dir = fixture(t);
+  const link = `${dir}-link`;
+  fs.symlinkSync(dir, link);
+  t.after(() => fs.rmSync(link, { force: true }));
+  assert.doesNotThrow(() => loadContent(link));
+  fs.writeFileSync(path.join(dir, 'outside.png'), 'not in uploads');
+  fs.symlinkSync(path.join(dir, 'outside.png'), path.join(dir, 'public/uploads/escape.png'));
+  edit(dir, 'projects/autonomous-rover.md', 'status: Active', 'status: Active\nimage: /uploads/escape.png\nimageAlt: Test image');
+  assert.throws(() => loadContent(dir), /Media must stay inside public\/uploads/);
+  // Regression: an uploads folder that is itself a symlink to a folder outside the project stays rejected.
+  edit(dir, 'projects/autonomous-rover.md', '/uploads/escape.png', '/uploads/test-pixel.png');
+  assert.doesNotThrow(() => loadContent(dir));
+  const outside = `${dir}-uploads`;
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  fs.renameSync(path.join(dir, 'public/uploads'), outside);
+  fs.symlinkSync(outside, path.join(dir, 'public/uploads'));
+  assert.throws(() => loadContent(dir), /Media must stay inside public\/uploads/);
+  assert.throws(() => loadContent(link), /Media must stay inside public\/uploads/);
+});
+
+test('index.html injection keeps dollar signs in the content literal', t => {
+  const dir = fixture(t);
+  rewrite(dir, 'projects/autonomous-rover.md', data => { data.summary = "Costs $& and $' and $$ more."; });
+  const plugin = contentPlugin();
+  plugin.configResolved({ root: dir });
+  const html = plugin.transformIndexHtml('<div id="root"><!--prerender--></div>');
+  assert.ok(html.includes('Costs $&amp; and $&#39; and $$ more.'));
+  assert.ok(!html.includes('<!--prerender-->'));
 });

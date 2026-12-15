@@ -477,6 +477,11 @@ html[data-theme='red'] { background: var(--accent); }
 [data-theme='red'] .brand-kit a:hover { border-bottom-color: var(--white); }
 [data-theme='red'] .site-header { border-bottom-color: var(--accent); }
 [data-theme='red'] .reading-progress { background: var(--black); }
+/* A red focus ring vanishes on the red sections and is too faint on charcoal (2.9:1), so it turns white there.
+   The sponsor wall stays white and keeps the red ring. The same goes for two red hover underlines. */
+[data-theme='red'] :is(.tone-dark, .tone-grey) :focus-visible { outline-color: var(--white); }
+[data-theme='red'] .sponsor-wall :focus-visible { outline-color: var(--accent); }
+[data-theme='red'] .tone-dark :is(.social-links a:hover span, .project-log a:hover) { text-decoration-color: var(--white); }
 
 /* logo: the right approved variation per ground */
 .brand-lockup .logo-alt { display: none; }
@@ -544,7 +549,8 @@ html[data-theme='red'] { background: var(--accent); }
 .featured-card h3 + .small-label { margin-top: 6px; color: var(--accent); }
 .featured-summary { margin-top: 16px; font-size: 16px; line-height: 1.6; color: var(--charcoal); }
 .featured-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--light-grey); }
-.featured-facts dt { color: var(--grey); }
+/* Charcoal, not grey: grey labels on the white card are 3.5:1, below the 4.5:1 needed for small text. */
+.featured-facts dt { color: var(--charcoal); }
 .featured-facts dd { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
 .featured-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: auto; padding-top: 28px; }
 .featured-actions .button--filled:hover { background: var(--accent); border-color: var(--accent); color: var(--white); }
@@ -554,6 +560,7 @@ html[data-theme='red'] { background: var(--accent); }
 [data-theme='red'] :is(.featured-meta, .featured-summary) { color: var(--light-grey); }
 [data-theme='red'] .featured-card h3 + .small-label { color: var(--white); }
 [data-theme='red'] .featured-facts { border-top-color: var(--charcoal); }
+[data-theme='red'] .featured-facts dt { color: var(--grey); }
 [data-theme='red'] .featured-actions .button--filled { background: var(--accent); border-color: var(--accent); color: var(--white); }
 [data-theme='red'] .featured-actions .button--filled:hover { background: var(--white); border-color: var(--white); color: var(--black); }
 @media (max-width: 1000px) { .featured-grid { grid-template-columns: 1fr; } }

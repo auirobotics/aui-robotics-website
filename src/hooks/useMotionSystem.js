@@ -10,7 +10,8 @@ export default function useMotionSystem(route = 'home') {
   const reduced = useReducedMotion();
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const lenis = new Lenis({ duration: 1, smoothWheel: true });
+    // allowNestedScroll leaves the wheel to scrollable children (the message field, wide tables, code blocks).
+    const lenis = new Lenis({ duration: 1, smoothWheel: true, allowNestedScroll: true });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -19,7 +20,8 @@ export default function useMotionSystem(route = 'home') {
     });
     const navigate = (event) => {
       const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
-      if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // A link that already handled its own click (the skip link) is left alone.
+      if (!anchor || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = document.getElementById(anchor.hash.slice(1));
       if (!target) return;
       event.preventDefault();
