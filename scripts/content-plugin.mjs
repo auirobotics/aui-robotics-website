@@ -12,7 +12,8 @@ export default function contentPlugin() {
     buildStart() { loadContent(root); },
     resolveId(source) { if (source === id) return resolved; },
     load(source) { if (source === resolved) return `export default ${JSON.stringify(loadContent(root))};`; },
-    transformIndexHtml(html) { return html.replace('<!--prerender-->', prerender(loadContent(root))); },
+    // A replacer function, so a "$" in the content is never read as a replacement pattern such as $& or $'.
+    transformIndexHtml(html) { return html.replace('<!--prerender-->', () => prerender(loadContent(root))); },
     configureServer(server) {
       const contentDir = path.join(root, 'content') + path.sep;
       const uploadsDir = path.join(root, 'public/uploads') + path.sep;

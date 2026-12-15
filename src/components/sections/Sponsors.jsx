@@ -14,7 +14,7 @@ export default function Sponsors() {
     <div className="section-inner">
       <SectionHeader number="04" eyebrow={content.eyebrow} />
       <div className="editorial-heading"><FadeContent><h2>{content.title}</h2></FadeContent><FadeContent delay={0.08}><MarkdownContent className="lead-copy">{content.body}</MarkdownContent><Button href={mailLink('AUI Robotics - Partnership inquiry')}>{content.ctaLabel} <ArrowUpRight size={18} /></Button></FadeContent></div>
-      <div className="sponsor-wall" aria-label="Club sponsors and partners">{sponsors.map((sponsor) => {
+      <div className="sponsor-wall" role="group" aria-label="Club sponsors and partners">{sponsors.map((sponsor) => {
         const src = sponsor.logo ? assetUrl(sponsor.logo.slice(1)) : null;
         const bounds = sponsor.bounds;
         const size = bounds ? logoSize(bounds, sponsor.optical) : null;
@@ -23,9 +23,9 @@ export default function Sponsors() {
             <image href={src} width={bounds[4]} height={bounds[5]} />
           </svg>
         ) : src ? <img src={src} alt={sponsor.name} loading="lazy" className="sponsor-logo" /> : <span className="sponsor-name">{sponsor.name}</span>}</span>{sponsor.descriptor && <span className="sponsor-descriptor">{sponsor.descriptor}</span>}</>;
-        return sponsor.href ? <a key={sponsor.name} className="sponsor-mark" href={sponsor.href} target="_blank" rel="noreferrer" aria-label={`${sponsor.name} website (opens in a new tab)`}>{content}</a> : <div key={sponsor.name} className="sponsor-mark">{content}</div>;
+        return sponsor.href ? <a key={sponsor.slug} className="sponsor-mark" href={sponsor.href} target="_blank" rel="noreferrer" aria-label={`${sponsor.name} website (opens in a new tab)`}>{content}</a> : <div key={sponsor.slug} className="sponsor-mark">{content}</div>;
       })}</div>
-      {content.tiers?.length > 0 && <div className="sponsor-tiers" aria-label="Sponsorship packages">{content.tiers.map((tier, index) => <FadeContent key={tier.name} delay={index * 0.07}><article className={`tier tier--${tier.name.toLowerCase()}`}>
+      {content.tiers?.length > 0 && <div className="sponsor-tiers" role="group" aria-label="Sponsorship packages">{content.tiers.map((tier, index) => <FadeContent key={tier.name} delay={index * 0.07}><article className={`tier tier--${tier.name.toLowerCase()}`}>
         <h3>{tier.name}</h3><p className="tier-amount">{tier.amount}</p>
         <ul>{tier.perks.map(perk => <li key={perk}>{perk}</li>)}</ul>
         <a className="text-link" href={mailLink(`AUI Robotics - ${tier.name} sponsorship`)}>Choose {tier.name} <ArrowUpRight size={17} /></a>

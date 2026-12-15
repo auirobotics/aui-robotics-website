@@ -6,6 +6,15 @@ import useMotionSystem from './hooks/useMotionSystem';
 // The SEO title lives in index.html; keep it when returning from a post.
 const homeTitle = document.title;
 
+// The hash is the route, so following "#main" would close an open journal entry
+// and replace its address. Move focus and the viewport without changing the URL.
+const skipToContent = (event) => {
+  event.preventDefault();
+  const main = document.getElementById('main');
+  main.focus({ preventScroll: true });
+  main.scrollIntoView();
+};
+
 export default function App() {
   const [hash, setHash] = useState(() => window.location.hash);
   const postSlug = hash.startsWith('#blog/') ? hash.slice(6) : null;
@@ -26,7 +35,7 @@ export default function App() {
     return () => cancelAnimationFrame(frame);
   }, [route]);
   return <>
-    <a className="skip-link" href="#main">Skip to content</a>
+    <a className="skip-link" href="#main" onClick={skipToContent}>Skip to content</a>
     <Navbar key={route} />
     <main id="main" tabIndex={-1}>
       {postSlug !== null ? <PostPage key={postSlug} slug={postSlug} /> : <><Hero />

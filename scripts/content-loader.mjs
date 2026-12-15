@@ -32,7 +32,8 @@ function validateAsset(value, root, file) {
   const candidate = path.resolve(root, 'public', value.slice(1));
   const uploads = path.resolve(root, 'public/uploads') + path.sep;
   if (!candidate.startsWith(uploads) || !fs.existsSync(candidate) || !fs.statSync(candidate).isFile()) fail(file, `Missing media file: ${value}`);
-  if (!fs.realpathSync(candidate).startsWith(uploads)) fail(file, `Media must stay inside public/uploads: ${value}`);
+  // Only the project root is resolved: a symlinked checkout or temp folder passes, a public/uploads that links elsewhere does not.
+  if (!fs.realpathSync(candidate).startsWith(path.join(fs.realpathSync(root), 'public', 'uploads') + path.sep)) fail(file, `Media must stay inside public/uploads: ${value}`);
 }
 
 export function validateMarkdown(body, root, file = 'Markdown') {
@@ -49,14 +50,16 @@ export function validateMarkdown(body, root, file = 'Markdown') {
         try { resolveVideo(link.url); } catch (error) { fail(file, error.message); }
       }
     }
-    const target = node.type === 'linkReference' || node.type === 'imageReference' ? definitions.get(node.identifier) : node;
-    if (!target?.url) return;
-    const value = target.url;
-    if (node.type === 'image' || node.type === 'imageReference') {
+    const isImage = node.type === 'image' || node.type === 'imageReference';
+    if (!isImage && node.type !== 'link' && node.type !== 'linkReference' && node.type !== 'definition') return;
+    // An empty destination, such as [text]() or ![alt](), is checked too rather than skipped.
+    const value = (node.type === 'linkReference' || node.type === 'imageReference' ? definitions.get(node.identifier) : node)?.url || '';
+    if (isImage) {
       if (!node.alt?.trim()) fail(file, 'Images need meaningful alt text.');
       if (!image.safeParse(value).success) fail(file, 'Images must use /uploads/filename.ext with a supported image extension.');
       validateAsset(value, root, file);
-    } else if (value.startsWith('/uploads/')) {
+    } else if (!value) fail(file, 'Links need a destination: an https:// address, a /uploads/ file, a #section or a mailto: address.');
+    else if (value.startsWith('/uploads/')) {
       if (!media.safeParse(value).success) fail(file, `Invalid media path: ${value}`);
       validateAsset(value, root, file);
     } else if (!value.startsWith('#') && !/^mailto:[^\s?]+@[^\s?]+(?:\?[^\s]*)?$/.test(value) && !secureUrl(value)) fail(file, `Unsafe or unsupported link: ${value}`);
@@ -64,6 +67,7 @@ export function validateMarkdown(body, root, file = 'Markdown') {
 }
 
 function read(file, schema, root) {
+  if (!fs.existsSync(file)) fail(file, 'This required content file is missing.');
   let parsed;
   try { parsed = matter(fs.readFileSync(file, 'utf8'), { engines: { yaml: source => parse(source, { uniqueKeys: true }) } }); }
   catch (error) { fail(file, `Invalid YAML: ${error.message}`); }
@@ -71,7 +75,7 @@ function read(file, schema, root) {
   if (!result.success) fail(file, result.error.issues.map(issue => `${issue.path.join('.') || 'frontmatter'}: ${issue.message}`).join('\n'));
   if (!parsed.content.trim()) fail(file, 'Add a Markdown body.');
   const value = result.data;
-  for (const key of ['image', 'logo']) if (value[key]) validateAsset(value[key], root, file);
+  for (const key of ['image', 'logo', 'proposal', 'proposalImage']) if (value[key]) validateAsset(value[key], root, file);
   for (const key of ['heroImages', 'footerImages', 'backdrops']) value[key]?.forEach(entry => validateAsset(entry.file, root, file));
   value.gallery?.forEach(entry => validateAsset(entry.image, root, file));
   if (value.gallery?.length && (!value.galleryLabel || !value.galleryBody)) fail(file, 'A gallery needs galleryLabel and galleryBody.');
@@ -91,7 +95,8 @@ export function loadContent(root = process.cwd()) {
   const result = { site, sections };
   for (const [collection, schema] of Object.entries(schemas)) {
     const dir = path.join(folder, collection);
-    const entries = fs.readdirSync(dir).filter(name => name.endsWith('.md')).map(name => {
+    // Git does not keep empty folders: a collection whose last file was deleted has no folder at all.
+    const entries = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(name => name.endsWith('.md')).map(name => {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(name)) fail(`${collection}/${name}`, 'Use a lowercase kebab-case Markdown filename.');
       return { ...read(path.join(dir, name), schema, root), slug: name.slice(0, -3) };
     });
