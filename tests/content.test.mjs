@@ -7,6 +7,7 @@ import { loadContent, validateMarkdown } from '../scripts/content-loader.mjs';
 import { resolveVideo } from '../src/lib/media.js';
 import { prerender } from '../scripts/prerender.mjs';
 import contentPlugin from '../scripts/content-plugin.mjs';
+import { writeStaticPages } from '../scripts/static-pages.mjs';
 import matter from 'gray-matter';
 import { parse, stringify } from 'yaml';
 
@@ -245,4 +246,22 @@ test('index.html injection keeps dollar signs in the content literal', t => {
   const html = plugin.transformIndexHtml('<div id="root"><!--prerender--></div>');
   assert.ok(html.includes('Costs $&amp; and $&#39; and $$ more.'));
   assert.ok(!html.includes('<!--prerender-->'));
+});
+
+test('every project and journal entry gets its own page, head and sitemap entry', t => {
+  const content = loadContent(root);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const head = ['<title>Home</title>', '<meta name="description" content="d" />', '<meta name="robots" content="index" />', '<link rel="canonical" href="https://auirobotics.com/" />',
+    ...['og:title', 'og:description', 'og:url', 'og:type'].map(k => `<meta property="${k}" content="x" />`), ...['twitter:title', 'twitter:description'].map(k => `<meta name="${k}" content="x" />`)].join('');
+  fs.writeFileSync(path.join(dir, 'index.html'), `<html><head>${head}</head><body><div id="root">${prerender(content)}</div></body></html>`);
+  const urls = writeStaticPages(dir, content);
+  assert.equal(urls.length, 1 + content.projects.length + content.posts.length);
+  const project = content.projects[0];
+  const html = fs.readFileSync(path.join(dir, 'projects', project.slug, 'index.html'), 'utf8');
+  assert.ok(html.includes(`<link rel="canonical" href="https://auirobotics.com/projects/${project.slug}/" />`));
+  assert.ok(html.includes(`<h1>${project.title}</h1>`) && !html.includes('<section id="about">'));
+  assert.ok(html.includes('"@type":"BreadcrumbList"'));
+  for (const url of urls) assert.ok(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').includes(`<loc>${url}</loc>`));
+  assert.ok(fs.readFileSync(path.join(dir, '404.html'), 'utf8').includes('content="noindex"'));
 });

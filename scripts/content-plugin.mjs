@@ -1,17 +1,20 @@
 import path from 'node:path';
 import { loadContent } from './content-loader.mjs';
 import { prerender } from './prerender.mjs';
+import { writeStaticPages } from './static-pages.mjs';
 
 export default function contentPlugin() {
   const id = 'virtual:club-content';
   const resolved = '\0' + id;
   let root;
+  let config;
   return {
     name: 'club-markdown-content',
-    configResolved(config) { root = config.root; },
+    configResolved(resolvedConfig) { config = resolvedConfig; root = config.root; },
     buildStart() { loadContent(root); },
     resolveId(source) { if (source === id) return resolved; },
     load(source) { if (source === resolved) return `export default ${JSON.stringify(loadContent(root))};`; },
+    closeBundle() { if (config.command === 'build') writeStaticPages(path.resolve(root, config.build.outDir), loadContent(root)); },
     // A replacer function, so a "$" in the content is never read as a replacement pattern such as $& or $'.
     transformIndexHtml(html) { return html.replace('<!--prerender-->', () => prerender(loadContent(root))); },
     configureServer(server) {

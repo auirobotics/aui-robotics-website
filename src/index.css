@@ -1,9 +1,9 @@
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/montserrat-regular.ttf') format('truetype'); }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/montserrat-medium.ttf') format('truetype'); }
-@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/montserrat-semibold.ttf') format('truetype'); }
-@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/dm-sans-regular.ttf') format('truetype'); }
-@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/dm-sans-medium.ttf') format('truetype'); }
-@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/dm-sans-semibold.ttf') format('truetype'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/montserrat-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/montserrat-medium.woff2') format('woff2'); }
+@font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/montserrat-semibold.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/dm-sans-regular.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url('/fonts/dm-sans-medium.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/dm-sans-semibold.woff2') format('woff2'); }
 
 @tailwind base;
 @tailwind components;
@@ -604,3 +604,19 @@ html[data-theme='red'] { background: var(--accent); }
 @media (max-width: 1000px) { .sponsor-tiers { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .proposal-card { gap: 16px; padding: 16px; } .proposal-card img { width: 72px; } .proposal-card strong { font-size: 17px; } }
 .member-photo { object-position: 50% 22%; }
+
+/* Project pages reuse the journal layout and the explorer's facts list. */
+.project-cover { margin: 0 0 42px; }
+.project-cover img { display: block; width: 100%; height: auto; }
+.project-cover figcaption { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.project-page .project-facts { max-width: none; border-top-color: var(--rule); }
+.project-page .project-stack { border-top-color: var(--rule); }
+.project-page .project-facts dt, .project-page .project-stack > span { color: var(--muted); }
+.project-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 42px; }
+.project-page-actions:empty { display: none; }
+.project-page-actions .button--filled:hover { background: var(--accent); border-color: var(--accent); color: var(--white); }
+[data-theme='red'] .project-page-actions .button--filled { background: var(--accent); border-color: var(--accent); color: var(--white); }
+[data-theme='red'] .project-page-actions .button--filled:hover { background: var(--white); border-color: var(--white); color: var(--black); }
+.post-header .small-label a { border-bottom: 1px solid currentColor; }
+.post-header .small-label a:hover { color: var(--accent); }
+.project-detail .project-page-link { margin-right: 28px; }

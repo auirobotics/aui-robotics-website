@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo';
 import ThemeToggle from '../ui/ThemeToggle';
-import { navigation } from '../../lib/club';
+import { navigation, sectionHref } from '../../lib/club';
 import { site } from '../../content';
 
 export default function Navbar() {
@@ -42,12 +42,12 @@ export default function Navbar() {
   }, [open]);
 
   return <header ref={headerRef} className="site-header">
-    <a href="#top" className="brand-home" aria-label="AUI Robotics Club home" onClick={() => setOpen(false)}><Logo /></a>
+    <a href={sectionHref('top')} className="brand-home" aria-label="AUI Robotics Club home" onClick={() => setOpen(false)}><Logo /></a>
     <nav id="primary-navigation" aria-label="Main navigation" className={`primary-nav ${open ? 'is-open' : ''}`}>
-      {navigation.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
+      {navigation.map(([id, label]) => <a key={id} href={sectionHref(id)} aria-current={active === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
     </nav>
     <ThemeToggle />
-    <a className="header-contact" href="#contact">{site.contactLabel} <ArrowUpRight size={18} aria-hidden="true" /></a>
+    <a className="header-contact" href={sectionHref('contact')}>{site.contactLabel} <ArrowUpRight size={18} aria-hidden="true" /></a>
     <button ref={toggleRef} className="menu-toggle" type="button" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-controls="primary-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? <X size={23} /> : <Menu size={23} />}
     </button>

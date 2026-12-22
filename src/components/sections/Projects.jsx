@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Circle } from 'lucide-react';
 import { posts, projects, sections } from '../../content';
-import { assetUrl } from '../../lib/club';
+import { assetUrl, postPath, projectPath } from '../../lib/club';
 import MarkdownContent from '../ui/MarkdownContent';
 import SectionHeader from '../ui/SectionHeader';
 import FadeContent from '../ui/FadeContent';
@@ -22,11 +22,6 @@ export default function Projects() {
     const sync = () => setHorizontal(query.matches);
     sync(); query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
-  }, []);
-  useEffect(() => {
-    const select = event => { setFilter('All'); setSelectedSlug(event.detail); };
-    window.addEventListener('select-project', select);
-    return () => window.removeEventListener('select-project', select);
   }, []);
   const visible = projects.filter(project => filter === 'All' || project.status === filter);
   const selected = visible.find(project => project.slug === selectedSlug) || visible[0];
@@ -60,7 +55,8 @@ export default function Projects() {
             {selected.image && <figure className="project-photo"><img src={assetUrl(selected.image.slice(1))} alt={selected.imageAlt} width={selected.imageWidth} height={selected.imageHeight} loading="lazy" />{selected.imageCaption && <figcaption>{selected.imageCaption}</figcaption>}</figure>}
             {(selected.result || selected.location || selected.stage || selected.facts.length > 0) && <dl className="project-facts">{selected.stage && <div><dt className="small-label">Stage</dt><dd>{selected.stage}</dd></div>}{selected.result && <div><dt className="small-label">Result</dt><dd>{selected.result}</dd></div>}{selected.location && <div><dt className="small-label">Location</dt><dd>{selected.location}</dd></div>}{selected.facts.map(fact => <div key={fact.label}><dt className="small-label">{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
             {selected.tags.length > 0 && <div className="project-stack"><span className="small-label">Built with</span><ul>{selected.tags.map(tag => <li key={tag}>{tag}</li>)}</ul></div>}
-            {posts.some(post => post.project === selected.slug) && <div className="project-stack project-log"><span className="small-label">Journal</span><ul>{posts.filter(post => post.project === selected.slug).map(post => <li key={post.slug}><a href={`#blog/${post.slug}`}><time dateTime={post.date}>{post.date}</time> {post.title}</a></li>)}</ul></div>}
+            {posts.some(post => post.project === selected.slug) && <div className="project-stack project-log"><span className="small-label">Journal</span><ul>{posts.filter(post => post.project === selected.slug).map(post => <li key={post.slug}><a href={postPath(post.slug)}><time dateTime={post.date}>{post.date}</time> {post.title}</a></li>)}</ul></div>}
+            <a className="text-link project-page-link" href={projectPath(selected.slug)}>Project page <ArrowUpRight size={18} /></a>
             {selected.repository && <a className="text-link" href={selected.repository} target="_blank" rel="noopener noreferrer">Repository <ArrowUpRight size={18} /></a>}
           </motion.article></AnimatePresence>
           <p className="project-position">{String(activeIndex + 1).padStart(2, '0')} / {String(visible.length).padStart(2, '0')}</p>

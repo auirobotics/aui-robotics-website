@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowUpRight, Circle, Download } from 'lucide-react';
+import { ArrowUpRight, Circle, Download } from 'lucide-react';
 import { projects, sections } from '../../content';
-import { assetUrl, mailLink } from '../../lib/club';
+import { assetUrl, mailLink, projectPath } from '../../lib/club';
 import FadeContent from '../ui/FadeContent';
 import SectionHeader from '../ui/SectionHeader';
 import MarkdownContent from '../ui/MarkdownContent';
@@ -10,8 +10,6 @@ const content = sections.featured;
 const proposal = sections.sponsors.proposal;
 const featured = projects.filter(project => project.featured);
 
-// Opens the full record in the project explorer below.
-const showDetails = slug => window.dispatchEvent(new CustomEvent('select-project', { detail: slug }));
 
 export default function Featured() {
   if (!featured.length) return null;
@@ -25,7 +23,7 @@ export default function Featured() {
         <h3>{project.title}</h3><p className="small-label">{project.category}</p>
         <p className="featured-summary">{project.summary}</p>
         {project.facts.length > 0 && <dl className="featured-facts">{project.facts.map(fact => <div key={fact.label}><dt className="small-label">{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
-        <div className="featured-actions"><Button href={mailLink(`Sponsorship: ${project.title}`)}>{content.ctaLabel} <ArrowUpRight size={18} /></Button><a className="text-link" href="#projects" onClick={() => showDetails(project.slug)}>Project details <ArrowDown size={17} /></a></div>
+        <div className="featured-actions"><Button href={mailLink(`Sponsorship: ${project.title}`)}>{content.ctaLabel} <ArrowUpRight size={18} /></Button><a className="text-link" href={projectPath(project.slug)}>Project details <ArrowUpRight size={17} /></a></div>
       </div>
     </article></FadeContent>)}</div>
   </div></section>;

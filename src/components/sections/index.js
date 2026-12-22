@@ -9,3 +9,5 @@ export { default as Contact } from './Contact';
 export { default as Footer } from './Footer';
 export { default as Blog } from './Blog';
 export { default as PostPage } from './PostPage';
+export { default as ProjectPage } from './ProjectPage';
+export { default as NotFound } from './NotFound';

@@ -9,7 +9,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           markdown: ['react-markdown', 'remark-gfm'],
-          animation: ['framer-motion', 'gsap', 'lenis'],
+          animation: ['framer-motion'],
         },
       },
     },

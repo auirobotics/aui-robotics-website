@@ -26,7 +26,7 @@ Hero and footer backdrop pools live in `site.md` under `heroImages` and `footerI
 4. Open a pull request with a short explanation. The **Content and build** GitHub Action checks the content, tests and production build.
 5. Merge when checks pass. Your static host must be connected to GitHub and configured to run `npm ci` and `npm run build`, publishing `dist/`. That rebuild makes the change live.
 
-The included GitHub Action validates changes; it does not choose or configure a hosting provider. On an existing Git-connected host, retain its deployment configuration. For GitHub Pages under a repository subpath, set Vite's `base` to that path first. Journal links use `#blog/<slug>`, so no server rewrite or backend route is required.
+The included GitHub Action validates changes; it does not choose or configure a hosting provider. On an existing Git-connected host, retain its deployment configuration. For GitHub Pages under a repository subpath, set Vite's `base` to that path first. Each published project and journal entry is written as its own static page at build time (`/projects/<slug>/`, `/blog/<slug>/`), along with `sitemap.xml` and `404.html`, so no server rewrite or backend route is required.
 
 ## Project Example
 
@@ -70,7 +70,7 @@ Copy `content/_templates/post.md` into `content/posts/your-slug.md`. Required fi
 
 **Journal as a build log.** Posts are the club's dated proof of work. Set `project: <project-filename>` (for example `project: atlas-pulse`) to file an entry under a project: it then gets a project label and filter in the Journal section and is listed in that project's details. An unknown project name fails the build. Put photos in `public/uploads/` (for example `public/uploads/logs/atlas-pulse/2026-12-20-harness.webp`), set the best one as `image` with `imageAlt`, and add more inside the body with `![What the photo shows](/uploads/logs/...)`. Log what was actually done, measured or learned; label estimates as estimates. Posts are sorted by `date` newest first, then filename. Dates must be real `YYYY-MM-DD` values. Future dates are not an automatic scheduling system: use `draft: true` until ready, then publish in a new commit.
 
-A published entry is available at `/#blog/your-slug` (or `<your-base-path>/#blog/your-slug`). Change `draft: true` to `draft: false` to include it. Empty collections show an appropriate empty state. Deleting the last file of a collection is safe: Git removes the empty folder and the build treats the collection as empty. Drafts are validated but excluded from the JavaScript bundle; there is no public draft-preview route. You can preview a draft locally by temporarily setting it to false and reverting that field before committing.
+A published entry is available at `/blog/your-slug/`, and a project at `/projects/your-slug/`. Old `/#blog/your-slug` links forward there. Change `draft: true` to `draft: false` to include it. Empty collections show an appropriate empty state. Deleting the last file of a collection is safe: Git removes the empty folder and the build treats the collection as empty. Drafts are validated but excluded from the JavaScript bundle; there is no public draft-preview route. You can preview a draft locally by temporarily setting it to false and reverting that field before committing.
 
 **Draft does not mean private.** Files committed to a public GitHub repository remain visible there. Everything in `public/`, including unused images or videos, is copied to the published site. Never commit private material, secrets, private student information, or unpublished media that must remain confidential.
 
@@ -86,7 +86,7 @@ Use headings (`##`), paragraphs, **bold**, lists, blockquotes, fenced code, link
 [Visit the repository](https://github.com/your-org/your-project)
 ```
 
-Upload the actual file under the matching `public/uploads/` path. Use meaningful alt text, small optimized images, clear filenames, and consent for personal photographs. Missing files fail the build. Use `#projects`, `#team`, `#contact` and `#blog/<slug>` for internal links. Relative links to `.md` files are not web addresses. A link or image with an empty destination, such as `[text]()`, fails the build.
+Upload the actual file under the matching `public/uploads/` path. Use meaningful alt text, small optimized images, clear filenames, and consent for personal photographs. Missing files fail the build. Use `/#projects`, `/#team`, `/#contact`, `/projects/<slug>/` and `/blog/<slug>/` for internal links. Relative links to `.md` files are not web addresses. A link or image with an empty destination, such as `[text]()`, fails the build.
 
 ## YouTube, OneDrive and Microsoft Stream
 

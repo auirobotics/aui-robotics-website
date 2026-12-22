@@ -1,5 +1,5 @@
 ---
-eyebrow: Project index
+eyebrow: Robotics projects
 title: From first prototype to next possibility.
 backdrops:
   - file: /uploads/photos/rov-2018-regional-finals.webp

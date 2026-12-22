@@ -1,0 +1,7 @@
+# Addresses from an older version of this domain that search engines still list.
+# 301 moves section pages to their new home; 410 tells crawlers the rest are gone for good.
+/projects   /#projects   301
+/blog       /#blog       301
+/team       /#team       301
+/team/*     /404.html    410
+/post/*     /404.html    410

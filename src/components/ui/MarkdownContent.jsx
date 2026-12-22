@@ -1,21 +1,13 @@
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import VideoEmbed from './VideoEmbed';
-import { assetUrl } from '../../lib/club';
+import { lazy, Suspense } from 'react';
 
-const components = {
-  h1: props => <h3>{props.children}</h3>,
-  a: ({ href, children }) => <a href={href?.startsWith('/uploads/') ? assetUrl(href.slice(1)) : href} {...(href?.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</a>,
-  img: ({ src, alt, title }) => <img src={src?.startsWith('/uploads/') ? assetUrl(src.slice(1)) : src} alt={alt || ''} title={title} loading="lazy" />,
-  p: ({ node, children }) => {
-    const link = node.children.length === 1 ? node.children[0] : null;
-    const label = link?.children?.map(child => child.value || '').join('') || '';
-    if (link?.tagName === 'a' && label.startsWith('video:')) return <VideoEmbed key={link.properties.href} url={link.properties.href} title={label.slice(6).trim()} />;
-    return <p>{children}</p>;
-  },
-  table: ({ children }) => <div className="markdown-table"><table>{children}</table></div>,
-};
+// The Markdown renderer is a separate chunk, so it stays off the first-paint path.
+const MarkdownRenderer = lazy(() => import('./MarkdownRenderer'));
+
+// Plain paragraphs while that chunk loads.
+const plain = text => text.split(/\n{2,}/).map(block => block.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#*_>`]/g, '').trim()).filter(Boolean);
 
 export default function MarkdownContent({ children, className = '' }) {
-  return <div className={`markdown-content ${className}`}><ReactMarkdown remarkPlugins={[remarkGfm]} components={components} skipHtml>{children || ''}</ReactMarkdown></div>;
+  return <div className={`markdown-content ${className}`}>
+    <Suspense fallback={plain(children || '').map((block, index) => <p key={index}>{block}</p>)}><MarkdownRenderer>{children}</MarkdownRenderer></Suspense>
+  </div>;
 }

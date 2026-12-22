@@ -1,5 +1,5 @@
 ---
-eyebrow: The club
+eyebrow: Student robotics club
 title: Ideas belong off the page.
 ctaLabel: See what we're building
 items:
