@@ -25,6 +25,9 @@ navigation:
     label: Sponsoring
   - id: blog
     label: Journal
+  - id: history
+    label: History
+    href: https://history.auirobotics.com/
   - id: contact
     label: Join us
 heroImages:
